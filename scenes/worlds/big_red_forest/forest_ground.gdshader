@@ -32,7 +32,13 @@ void fragment() {
 	shoulder = mix(shoulder, corner, layout_masks.b);
 	vec3 trail = mix(dirt, shoulder, smoothstep(0.08, 0.72, edge));
 
-	vec3 turf = mix(grass * vec3(0.84, 0.90, 0.79), grass * vec3(0.39, 0.60, 0.43), layout_masks.g);
+	float grass_tone = dot(grass, vec3(0.2126, 0.7152, 0.0722));
+	vec3 olive = mix(grass, grass_tone * vec3(1.12, 1.10, 0.53), 0.67);
+	vec3 turf = mix(olive * vec3(0.86, 0.88, 0.79), olive * vec3(0.40, 0.57, 0.46), layout_masks.g);
+	float trail_tone = dot(trail, vec3(0.2126, 0.7152, 0.0722));
+	trail = mix(trail, trail_tone * vec3(1.05, 0.84, 0.52), 0.58);
+	float clearing_light = 1.0 - smoothstep(1.0, 10.0, distance(ground_position, vec2(-7.8, -10.1)));
+	turf *= mix(vec3(0.90, 0.96, 1.0), vec3(1.17, 1.10, 0.87), clearing_light);
 	ALBEDO = mix(trail, turf, smoothstep(0.54, 0.98, edge));
 	ROUGHNESS = 1.0;
 }

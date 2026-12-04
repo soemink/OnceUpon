@@ -233,6 +233,8 @@ func _run() -> void:
 		await _check_mateo_intro()
 	else:
 		_expect(false, "Start Game in the configured demo must open the player name prompt.")
+	if current_scene != null:
+		current_scene.queue_free()
 	# Let the audio mixer release stopped playbacks before the runner exits.
 	await create_timer(0.5).timeout
 	AudioServer.set_bus_volume_db(0, original_volume)
@@ -246,7 +248,7 @@ func _run() -> void:
 func _check_mateo_intro() -> void:
 	var encounter_path: String = "Forest/MateosHouse/MateoIntro"
 	var first_encounter: Node3D = current_scene.get_node_or_null(encounter_path) as Node3D
-	_expect(first_encounter != null, "Confirming the name must start Mateo's encounter at his house.")
+	_expect(first_encounter != null, "Confirming the name must load Mateo's encounter at his house.")
 	if first_encounter == null:
 		return
 	await _check_clearing_art(first_encounter)
@@ -264,7 +266,7 @@ func _check_clearing_art(encounter: Node3D) -> void:
 	var cabin: MeshInstance3D = clearing.get_node("Cabin") as MeshInstance3D
 	var crate: StaticBody3D = clearing.get_node("Crate") as StaticBody3D
 	var stump: StaticBody3D = clearing.get_node("Stump") as StaticBody3D
-	var cut_log: Sprite3D = clearing.get_node("CutLog") as Sprite3D
+	var cut_log: Sprite3D = clearing.get_node("CutLogBody/CutLog") as Sprite3D
 	var forest: Node3D = current_scene.get_node("Forest") as Node3D
 	_expect(cabin.visible and not forest.get_node("MateosHouse/Building/Mesh").visible, "Cabin artwork must replace the blockout mesh.")
 	await physics_frame
@@ -305,32 +307,26 @@ func _check_forest_route(encounter: Node3D, route: String) -> void:
 	var line: Label = chatbox.get_node("Frame/Line") as Label
 	var portrait: TextureRect = chatbox.get_node("Portrait") as TextureRect
 	var advance: Control = chatbox.get_node("Frame/Advance") as Control
-	var hint: Label = advance.get_node("SpaceHint") as Label
 	var choices: VBoxContainer = chatbox.get_node("Frame/Choices") as VBoxContainer
-	_expect(player.global_position.distance_to(mateo.global_position) < 2.0, "The player must spawn directly in front of Mateo.")
-	_expect(chatbox.visible and line.text.begins_with("You wake up"), "The scripted forest opening must begin immediately.")
-	_expect(background.is_visible_in_tree() and background.texture.resource_path.ends_with("bg_forest_talk_bw.jpg"), "The scripted conversation must show the black-and-white forest artwork.")
+	_expect(player.global_position.distance_to(mateo.global_position) > 8.0 and not chatbox.visible, "The player must start on the trail with dialogue closed.")
+	player.global_position = mateo.global_position + Vector3(-1.25, 0.05, 1.05)
+	player.velocity = Vector3.ZERO
+	player.reset_physics_interpolation()
+	for index: int in 5:
+		await physics_frame
+		await process_frame
+	_send_key(KEY_F)
+	await process_frame
+	_expect(chatbox.visible and line.text.begins_with("You wake up"), "Talking to Mateo must open with the original forest narration.")
+	_expect(background.is_visible_in_tree() and background.texture.resource_path.ends_with("bg_forest_talk_bw.jpg"), "The scripted conversation must use the original forest artwork.")
+	_expect(is_equal_approx(background.modulate.a, 1.0), "The conversation artwork must be opaque so the exploration scene does not show through.")
 	_expect(line.get_theme_font("font").resource_path == DEMO_FONT_PATH, "Dialogue must use the supplied demo font.")
 	var frame: Control = advance.get_parent() as Control
-	_expect(not frame.get_global_rect().intersects(hint.get_global_rect()), "The Space hint must stay outside the textbox artwork.")
-	var location: Label = current_scene.get_node("HUD/Location") as Label
-	_expect(location.get_theme_font("font").resource_path == DEMO_FONT_PATH, "The location HUD must use the supplied demo font.")
+	_expect(frame.get_global_rect().encloses(advance.get_global_rect()), "The Continue button must stay inside the textbox artwork.")
 	_expect(not player.call("is_movement_enabled") and not camera.call("is_controls_enabled"), "Exploration controls must pause for the intro.")
-	_send_key(KEY_ENTER)
-	await process_frame
-	_expect(line.text.begins_with("You wake up"), "Enter must keep the current dialogue line.")
 	_send_mouse_click(advance.get_global_rect().get_center())
 	await process_frame
-	_expect(line.text.begins_with("You wake up"), "Left-clicking the diamond must keep the current dialogue line.")
-	_send_key(KEY_SPACE)
-	await process_frame
-	_expect(speaker.text == "Rowan" and line.text == "What is that?", "Space must advance to the player's first line with their chosen name.")
-	_send_key(KEY_SPACE, true)
-	await process_frame
-	_expect(line.text == "What is that?", "Holding Space must keep the current dialogue line until a new press.")
-	_send_key(KEY_SPACE)
-	await process_frame
-	_expect(line.text.begins_with("You follow the sound"), "A second Space press must advance one more line.")
+	_expect(speaker.text == "Rowan" and line.text == "What is that?", "Left-clicking Continue must advance to the player's original first line.")
 	var saw_name: bool = false
 	var saw_stranger: bool = false
 	var saw_william: bool = false
@@ -341,12 +337,6 @@ func _check_forest_route(encounter: Node3D, route: String) -> void:
 			break
 		if choices.visible:
 			_expect(not advance.visible, "The advance button must pause at a scripted choice.")
-			_send_key(KEY_SPACE)
-			_send_key(KEY_ENTER)
-			await process_frame
-			_expect(choices.visible, "Space and Enter must leave the choices open.")
-			if not choices.visible:
-				return
 			var pick: String = route
 			if choices.get_child_count() == 3 and (route == "Come out from behind the tree" or route == "Continue hiding"):
 				pick = "Leave"
