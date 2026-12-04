@@ -1,7 +1,9 @@
 extends Control
 
 ## Connect this signal when the intro is available. Standalone runs show a notice.
-signal start_requested
+signal start_requested(player_name: String)
+
+const PLAYER_NAME_PROMPT: PackedScene = preload("res://scenes/ui/player_name_prompt/player_name_prompt.tscn")
 
 @onready var _start_button: Button = %StartButton
 @onready var _settings_button: Button = %SettingsButton
@@ -11,6 +13,7 @@ signal start_requested
 @onready var _title_music: AudioStreamPlayer = $TitleMusic
 
 var _buttons: Array[Button] = []
+var _name_prompt: Control
 
 
 func _ready() -> void:
@@ -37,6 +40,10 @@ func _ready() -> void:
 	_settings_panel.closed.connect(_on_settings_closed)
 	_start_notice.visibility_changed.connect(_on_notice_visibility_changed)
 	_start_notice.get_ok_button().text = "Back"
+	_name_prompt = PLAYER_NAME_PROMPT.instantiate() as Control
+	add_child(_name_prompt)
+	_name_prompt.cancelled.connect(_restore_start_focus)
+	_name_prompt.confirmed.connect(_on_name_confirmed)
 	_start_button.grab_focus()
 
 
@@ -58,18 +65,27 @@ func _set_menu_enabled(enabled: bool) -> void:
 
 
 func _on_start_pressed() -> void:
+	_set_menu_enabled(false)
 	if start_requested.get_connections().is_empty():
-		_set_menu_enabled(false)
 		_start_notice.popup_centered(Vector2i(420, 160))
 		_start_notice.get_ok_button().grab_focus()
 	else:
-		start_requested.emit()
+		_name_prompt.open()
+
+
+func _on_name_confirmed(player_name: String) -> void:
+	_restore_start_focus()
+	start_requested.emit(player_name)
 
 
 func _on_notice_visibility_changed() -> void:
 	if not _start_notice.visible:
-		_set_menu_enabled(true)
-		_start_button.grab_focus()
+		_restore_start_focus()
+
+
+func _restore_start_focus() -> void:
+	_set_menu_enabled(true)
+	_start_button.grab_focus()
 
 
 func _on_settings_pressed() -> void:
