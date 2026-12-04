@@ -2,6 +2,7 @@
 extends Node3D
 
 const TREE: PackedScene = preload("res://scenes/worlds/demo_map/woodland_tree.tscn")
+const ASPEN: PackedScene = preload("res://scenes/worlds/big_red_forest/aspen_tree.tscn")
 const BRUSH_TEXTURE: Texture2D = preload("res://assets/art/environments/big_red_forest/bush_sprite_pass2.png")
 const BRUSH_POSITIONS: PackedVector2Array = [
 	Vector2(-27.5, 6.3), Vector2(-26.7, 6.6), Vector2(-25.6, 1.4),
@@ -119,12 +120,14 @@ func _place_woods() -> void:
 			if depth < 0.95 or (depth > 7.0 and random.randf() < 0.26):
 				continue
 			var point: Vector2 = MAP_ORIGIN + (Vector2(cell) + Vector2(0.5, 0.5)) * CELL_SIZE
-			_place_tree(point, random)
+			# Alternate species in small stands without changing the seeded paths or trunks.
+			var stand: int = floori(point.x / 4.0) * 3 + floori(point.y / 5.0) * 5
+			_place_tree(point, random, ASPEN if posmod(stand, 9) < 2 else TREE)
 	_build_wooded_perimeter(random)
 
 
-func _place_tree(point: Vector2, random: RandomNumberGenerator) -> void:
-	var tree: Node3D = TREE.instantiate() as Node3D
+func _place_tree(point: Vector2, random: RandomNumberGenerator, tree_scene: PackedScene = TREE) -> void:
+	var tree: Node3D = tree_scene.instantiate() as Node3D
 	tree.position = Vector3(point.x, 0.0, point.y)
 	tree.rotation.y = random.randf_range(0.0, TAU)
 	tree.scale = Vector3.ONE * random.randf_range(0.72, 1.18)

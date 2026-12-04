@@ -1,0 +1,134 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environments/big_red_forest/tree_house.png" id="1_house"]
+[ext_resource type="Texture2D" path="res://assets/art/environments/big_red_forest/wooden_crate.png" id="2_crate"]
+[ext_resource type="Texture2D" path="res://assets/art/environments/big_red_forest/aspen_stump.png" id="3_stump"]
+[ext_resource type="Texture2D" path="res://assets/art/environments/big_red_forest/cut_log.png" id="4_log"]
+[ext_resource type="PackedScene" path="res://scenes/worlds/big_red_forest/aspen_tree.tscn" id="5_aspen"]
+[ext_resource type="Shader" path="res://scenes/worlds/demo_map/foreground_foliage.gdshader" id="6_foreground"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_house"]
+shader = ExtResource("6_foreground")
+shader_parameter/use_sprite = true
+shader_parameter/sprite_texture = ExtResource("1_house")
+shader_parameter/fade_anchor_offset = Vector3(0, 1, 0)
+shader_parameter/fade_radius = 3.8
+
+[sub_resource type="QuadMesh" id="QuadMesh_house"]
+material = SubResource("ShaderMaterial_house")
+size = Vector2(6.55, 6.56)
+center_offset = Vector3(0, 3.28, 0)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_cabin"]
+points = PackedVector3Array(-2.4, 0, 1.8, 2.4, 0, 1.8, 2.95, 0, 1.25, 2.95, 0, -1.05, 2.4, 0, -1.6, -2.4, 0, -1.6, -2.95, 0, -1.05, -2.95, 0, 1.25, -2.4, 2.6, 1.8, 2.4, 2.6, 1.8, 2.95, 2.6, 1.25, 2.95, 2.6, -1.05, 2.4, 2.6, -1.6, -2.4, 2.6, -1.6, -2.95, 2.6, -1.05, -2.95, 2.6, 1.25)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_crate"]
+size = Vector3(0.95, 0.95, 0.8)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_stump"]
+height = 1.05
+radius = 0.38
+
+[sub_resource type="Gradient" id="Gradient_shadow"]
+offsets = PackedFloat32Array(0, 0.65, 1)
+colors = PackedColorArray(0.08, 0.07, 0.05, 0.56, 0.08, 0.07, 0.05, 0.28, 0.08, 0.07, 0.05, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_shadow"]
+gradient = SubResource("Gradient_shadow")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shadow"]
+render_priority = -1
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_shadow")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_shadow"]
+material = SubResource("StandardMaterial3D_shadow")
+size = Vector2(1, 1)
+
+[node name="ClearingArt" type="Node3D"]
+
+[node name="Cabin" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.015, 1.8)
+cast_shadow = 0
+extra_cull_margin = 3.3
+mesh = SubResource("QuadMesh_house")
+
+[node name="CabinFootprint" type="StaticBody3D" parent="."]
+
+[node name="Collision" type="CollisionShape3D" parent="CabinFootprint"]
+shape = SubResource("ConvexPolygonShape3D_cabin")
+
+[node name="CabinShadow" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.018, 0.75)
+scale = Vector3(7.5, 1, 4.8)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_shadow")
+
+[node name="Crate" type="StaticBody3D" parent="."]
+position = Vector3(4.65, 0, 1.65)
+
+[node name="Collision" type="CollisionShape3D" parent="Crate"]
+position = Vector3(0, 0.475, 0)
+shape = SubResource("BoxShape3D_crate")
+
+[node name="Illustration" type="Sprite3D" parent="Crate"]
+position = Vector3(0, 0.015, 0)
+cast_shadow = 0
+texture = ExtResource("2_crate")
+offset = Vector2(0, 256)
+pixel_size = 0.002
+billboard = 2
+alpha_cut = 1
+
+[node name="Shadow" type="MeshInstance3D" parent="Crate"]
+position = Vector3(0, 0.018, 0)
+scale = Vector3(1.5, 1, 1.2)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_shadow")
+
+[node name="Stump" type="StaticBody3D" parent="."]
+position = Vector3(5.5, 0, 3.15)
+
+[node name="Collision" type="CollisionShape3D" parent="Stump"]
+position = Vector3(0, 0.525, 0)
+shape = SubResource("CylinderShape3D_stump")
+
+[node name="Illustration" type="Sprite3D" parent="Stump"]
+position = Vector3(0, 0.015, 0)
+cast_shadow = 0
+texture = ExtResource("3_stump")
+offset = Vector2(0, 256)
+pixel_size = 0.0025
+billboard = 2
+alpha_cut = 1
+
+[node name="Shadow" type="MeshInstance3D" parent="Stump"]
+position = Vector3(0, 0.018, 0)
+scale = Vector3(1.5, 1, 1.25)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_shadow")
+
+[node name="CutLog" type="Sprite3D" parent="."]
+position = Vector3(5.4, 0.015, 5.7)
+cast_shadow = 0
+texture = ExtResource("4_log")
+offset = Vector2(0, 104.5)
+pixel_size = 0.0065
+billboard = 2
+alpha_cut = 1
+
+[node name="CutLogShadow" type="MeshInstance3D" parent="."]
+position = Vector3(5.4, 0.018, 5.7)
+rotation_degrees = Vector3(0, -19, 0)
+scale = Vector3(4.1, 1, 1.65)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_shadow")
+
+[node name="ClearingAspen" parent="." instance=ExtResource("5_aspen")]
+position = Vector3(4.2, 0, -3.4)

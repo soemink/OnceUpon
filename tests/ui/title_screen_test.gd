@@ -1,5 +1,7 @@
 extends SceneTree
 
+const DEMO_FONT_PATH: String = "res://assets/fonts/dupincel_medium_book.otf"
+
 const TEST_SETTINGS_PATH: String = "user://ouut_1_title_screen_test.cfg"
 
 var _failures: int = 0
@@ -214,6 +216,9 @@ func _run() -> void:
 	var demo_prompt: Control = demo_title.get_node_or_null("PlayerNamePrompt") as Control
 	if demo_prompt != null:
 		var demo_name: LineEdit = demo_prompt.get_node("%NameInput") as LineEdit
+		_expect(demo_name.get_theme_font("font").resource_path == DEMO_FONT_PATH, "The name field must use the supplied demo font.")
+		var demo_settings_back: Button = demo_title.get_node("SettingsPanel/Center/Panel/Margin/Content/BackButton") as Button
+		_expect(demo_settings_back.get_theme_font("font").resource_path == DEMO_FONT_PATH, "The settings theme must inherit the supplied demo font.")
 		demo_name.text = "Rowan"
 		demo_name.text_changed.emit(demo_name.text)
 		(demo_prompt.get_node("%ConfirmButton") as Button).pressed.emit()
@@ -225,6 +230,7 @@ func _run() -> void:
 		_expect(game_state != null, "The game must have session state after leaving the title screen.")
 		if game_state != null:
 			_expect(game_state.call("format_dialogue", "Hello, {player_name}.") == "Hello, Rowan.", "Dialogue must use the name entered before the scene change.")
+		await _check_mateo_intro()
 	else:
 		_expect(false, "Start Game in the configured demo must open the player name prompt.")
 	# Let the audio mixer release stopped playbacks before the runner exits.
@@ -235,6 +241,150 @@ func _run() -> void:
 	if _failures == 0:
 		print("TITLE_SCREEN_TEST_OK")
 	quit(0 if _failures == 0 else 1)
+
+
+func _check_mateo_intro() -> void:
+	var encounter_path: String = "Forest/MateosHouse/MateoIntro"
+	var first_encounter: Node3D = current_scene.get_node_or_null(encounter_path) as Node3D
+	_expect(first_encounter != null, "Confirming the name must start Mateo's encounter at his house.")
+	if first_encounter == null:
+		return
+	await _check_clearing_art(first_encounter)
+	for route: String in ["Approach him", "Come out from behind the tree", "Continue hiding", "Keep watching"]:
+		var encounter: Node3D = current_scene.get_node(encounter_path) as Node3D
+		await _check_forest_route(encounter, route)
+		if route != "Keep watching":
+			reload_current_scene()
+			await scene_changed
+
+
+func _check_clearing_art(encounter: Node3D) -> void:
+	var clearing: Node3D = encounter.get_parent().get_node("ClearingArt") as Node3D
+	var mateo: Sprite3D = encounter.get_node("Mateo") as Sprite3D
+	var cabin: MeshInstance3D = clearing.get_node("Cabin") as MeshInstance3D
+	var crate: StaticBody3D = clearing.get_node("Crate") as StaticBody3D
+	var stump: StaticBody3D = clearing.get_node("Stump") as StaticBody3D
+	var cut_log: Sprite3D = clearing.get_node("CutLog") as Sprite3D
+	var forest: Node3D = current_scene.get_node("Forest") as Node3D
+	_expect(cabin.visible and not forest.get_node("MateosHouse/Building/Mesh").visible, "Cabin artwork must replace the blockout mesh.")
+	await physics_frame
+	var space: PhysicsDirectSpaceState3D = clearing.get_world_3d().direct_space_state
+	var anchor: Vector3 = clearing.global_position
+	var frontage := PhysicsRayQueryParameters3D.create(
+		anchor + Vector3(0.0, 0.3, 4.0), anchor + Vector3(0.0, 0.3, 0.0), 1
+	)
+	var wall_hit: Dictionary = space.intersect_ray(frontage)
+	_expect(not wall_hit.is_empty(), "The cabin front wall must block movement.")
+	if not wall_hit.is_empty():
+		var contact: Vector3 = wall_hit["position"]
+		_expect(absf(contact.z - cabin.global_position.z) < 0.25, "The cabin front should block at the sprite base instead of at the legacy step.")
+	var corner := PhysicsRayQueryParameters3D.create(
+		anchor + Vector3(3.0, 0.3, 1.7), anchor + Vector3(3.0, 0.3, 2.4), 1
+	)
+	_expect(space.intersect_ray(corner).is_empty(), "Ground outside the cabin's front corner must remain walkable.")
+	_expect(cut_log.visible and not forest.get_node("FallenLog/Bark").visible, "Cut-log artwork must replace the blockout log.")
+	_expect(crate.global_position.distance_to(mateo.global_position) < 3.0, "The crate must sit near Mateo.")
+	_expect(stump.global_position.distance_to(mateo.global_position) < 3.0, "The aspen stump must sit near Mateo.")
+	var aspen_count: int = 0
+	var pine_count: int = 0
+	for site: Node in forest.get_node("Layout/GeneratedForest").get_children():
+		if site.scene_file_path.ends_with("/aspen_tree.tscn"):
+			aspen_count += 1
+		elif site.scene_file_path.ends_with("/woodland_tree.tscn"):
+			pine_count += 1
+	_expect(aspen_count > 1 and pine_count > aspen_count, "The surrounding forest must mix aspen stands into the existing pines.")
+
+
+func _check_forest_route(encounter: Node3D, route: String) -> void:
+	var player: CharacterBody3D = current_scene.get_node("Player") as CharacterBody3D
+	var camera: Node3D = current_scene.get_node("CameraRig") as Node3D
+	var mateo: Sprite3D = encounter.get_node("Mateo") as Sprite3D
+	var chatbox: Control = encounter.get_node("DialogueLayer/Chatbox") as Control
+	var background: TextureRect = chatbox.get_node("Background") as TextureRect
+	var speaker: Label = chatbox.get_node("Frame/Speaker") as Label
+	var line: Label = chatbox.get_node("Frame/Line") as Label
+	var portrait: TextureRect = chatbox.get_node("Portrait") as TextureRect
+	var advance: Control = chatbox.get_node("Frame/Advance") as Control
+	var hint: Label = advance.get_node("SpaceHint") as Label
+	var choices: VBoxContainer = chatbox.get_node("Frame/Choices") as VBoxContainer
+	_expect(player.global_position.distance_to(mateo.global_position) < 2.0, "The player must spawn directly in front of Mateo.")
+	_expect(chatbox.visible and line.text.begins_with("You wake up"), "The scripted forest opening must begin immediately.")
+	_expect(background.is_visible_in_tree() and background.texture.resource_path.ends_with("bg_forest_talk_bw.jpg"), "The scripted conversation must show the black-and-white forest artwork.")
+	_expect(line.get_theme_font("font").resource_path == DEMO_FONT_PATH, "Dialogue must use the supplied demo font.")
+	var frame: Control = advance.get_parent() as Control
+	_expect(not frame.get_global_rect().intersects(hint.get_global_rect()), "The Space hint must stay outside the textbox artwork.")
+	var location: Label = current_scene.get_node("HUD/Location") as Label
+	_expect(location.get_theme_font("font").resource_path == DEMO_FONT_PATH, "The location HUD must use the supplied demo font.")
+	_expect(not player.call("is_movement_enabled") and not camera.call("is_controls_enabled"), "Exploration controls must pause for the intro.")
+	_send_key(KEY_ENTER)
+	await process_frame
+	_expect(line.text.begins_with("You wake up"), "Enter must keep the current dialogue line.")
+	_send_mouse_click(advance.get_global_rect().get_center())
+	await process_frame
+	_expect(line.text.begins_with("You wake up"), "Left-clicking the diamond must keep the current dialogue line.")
+	_send_key(KEY_SPACE)
+	await process_frame
+	_expect(speaker.text == "Rowan" and line.text == "What is that?", "Space must advance to the player's first line with their chosen name.")
+	_send_key(KEY_SPACE, true)
+	await process_frame
+	_expect(line.text == "What is that?", "Holding Space must keep the current dialogue line until a new press.")
+	_send_key(KEY_SPACE)
+	await process_frame
+	_expect(line.text.begins_with("You follow the sound"), "A second Space press must advance one more line.")
+	var saw_name: bool = false
+	var saw_stranger: bool = false
+	var saw_william: bool = false
+	var saw_warning: bool = false
+	var ending: String = ""
+	for beat: int in 64:
+		if not chatbox.visible:
+			break
+		if choices.visible:
+			_expect(not advance.visible, "The advance button must pause at a scripted choice.")
+			_send_key(KEY_SPACE)
+			_send_key(KEY_ENTER)
+			await process_frame
+			_expect(choices.visible, "Space and Enter must leave the choices open.")
+			if not choices.visible:
+				return
+			var pick: String = route
+			if choices.get_child_count() == 3 and (route == "Come out from behind the tree" or route == "Continue hiding"):
+				pick = "Leave"
+			var selected: Button
+			for option: Button in choices.get_children():
+				if option.text == pick:
+					selected = option
+					break
+			_expect(selected != null, "The script must offer the choice " + pick + ".")
+			if selected == null:
+				return
+			_expect(selected.get_theme_font("font").resource_path == DEMO_FONT_PATH, "Choice buttons must use the supplied demo font.")
+			_send_mouse_click(selected.get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+			await process_frame
+			_expect(choices.visible, "Right-clicking an option must leave the choices open.")
+			_send_mouse_click(selected.get_global_rect().get_center())
+			await process_frame
+			_expect(not choices.visible, "Left-clicking an option must open its branch.")
+		else:
+			saw_name = saw_name or line.text.begins_with("Rowan...")
+			saw_stranger = saw_stranger or (speaker.text == "Stranger" and portrait.visible and portrait.texture.resource_path.ends_with("william_intro.png"))
+			saw_william = saw_william or (speaker.text == "William" and portrait.visible and portrait.texture.resource_path.ends_with("william_intro.png"))
+			saw_warning = saw_warning or line.text.begins_with("Come out. I know you’re there.")
+			ending = line.text
+			_send_key(KEY_SPACE)
+			await process_frame
+	_expect(saw_name == (route == "Approach him"), "The approach branch must use the entered name in the spoken introduction.")
+	_expect(saw_stranger == (route == "Keep watching") and saw_william == (route == "Keep watching"), "William must enter as Stranger and be named on the keep-watching path.")
+	_expect(saw_warning == (route == "Continue hiding"), "Mateo must warn the player only when they continue hiding.")
+	var endings: Dictionary = {
+		"Approach him": "... All right, then.",
+		"Come out from behind the tree": "You slowly step out",
+		"Continue hiding": "You take a breath",
+		"Keep watching": "“Aww, how thoughtful.”",
+	}
+	_expect(ending.begins_with(endings[route]), "The script must reach the ending for " + route + ".")
+	_expect(not chatbox.visible and player.call("is_movement_enabled") and camera.call("is_controls_enabled"), "Finishing dialogue must restore exploration.")
+	_expect(not background.is_visible_in_tree(), "The illustrated background must close with the conversation.")
 
 
 func _expect(condition: bool, message: String) -> void:
@@ -249,11 +399,12 @@ func _expect_music_continues(music: AudioStreamPlayer, action: String) -> void:
 		_expect(music.get_playback_position() >= 4.5, "Music must not restart when " + action + ".")
 
 
-func _send_key(key: Key) -> void:
+func _send_key(key: Key, echo: bool = false) -> void:
 	var event: InputEventKey = InputEventKey.new()
 	event.keycode = key
 	event.physical_keycode = key
 	event.pressed = true
+	event.echo = echo
 	Input.parse_input_event(event)
 	event = InputEventKey.new()
 	event.keycode = key
@@ -262,12 +413,12 @@ func _send_key(key: Key) -> void:
 	Input.parse_input_event(event)
 
 
-func _send_mouse_click(position: Vector2) -> void:
+func _send_mouse_click(position: Vector2, button_index: MouseButton = MOUSE_BUTTON_LEFT) -> void:
 	for pressed: bool in [true, false]:
 		var event: InputEventMouseButton = InputEventMouseButton.new()
 		# Input.parse_input_event expects window pixels, including stretch/letterbox.
 		event.position = root.get_final_transform() * position
-		event.button_index = MOUSE_BUTTON_LEFT
+		event.button_index = button_index
 		event.pressed = pressed
 		Input.parse_input_event(event)
 

@@ -1,0 +1,92 @@
+[gd_resource type="JSON" format=3]
+
+[resource]
+data = {
+"opening": [
+{"text": "You wake up in an unfamiliar forest. As you get to your feet, you hear a sound. THWOCK. THWOCK. THWOCK. CHOP."},
+{"speaker": "player", "text": "What is that?"},
+{"text": "You follow the sound to a clearing and spot a man chopping wood by a cottage."},
+{"speaker": "player", "text": "Who is that?"},
+{"text": "You come closer. The man is facing away from you, still chopping wood."},
+{"speaker": "player", "text": "Wow..."},
+{"choices": [
+{"label": "Approach him", "next": "approach"},
+{"label": "Leave", "next": "leave"},
+{"label": "Keep watching", "next": "william"}
+]}
+],
+"approach": [
+{"text": "You approach him slowly and accidentally step on a branch."},
+{"speaker": "man", "text": "Who’s there?!"},
+{"text": "The man turns toward you, holding his axe in a defensive stance."},
+{"speaker": "player", "text": "I’m sorry! I didn’t mean to startle you. I—"},
+{"speaker": "man", "text": "Who are you?"},
+{"text": "You raise your arms in a nonthreatening way."},
+{"speaker": "player", "text": "{player_name}... Can I ask your name?"},
+{"text": "The man continues to stare at you. Slowly, he lowers his axe."},
+{"speaker": "man", "text": "Mateo. How did you get here?"},
+{"speaker": "player", "text": "I don’t know... I don’t think you’d believe me if I told you anyway."},
+{"speaker": "mateo", "text": "Well, you appeared out of nowhere and just happened to find where I live?"},
+{"speaker": "player", "text": "Wha— I— Fine. I woke up in the middle of the forest. I heard you chopping wood, so I went in your direction. I’m sorry again."},
+{"speaker": "mateo", "text": "... All right, then."}
+],
+"leave": [
+{"text": "You turn away and retrace your steps. SNAP. You step on a branch."},
+{"speaker": "player", "text": "Oh no..."},
+{"text": "You scramble behind a tree."},
+{"speaker": "man", "text": "WHO’S THERE?"},
+{"speaker": "player", "text": "How good is his hearing?!"},
+{"text": "You peek around the tree and see the man approaching slowly with his axe raised."},
+{"choices": [
+{"label": "Come out from behind the tree", "next": "come_out"},
+{"label": "Continue hiding", "next": "hide"}
+]}
+],
+"come_out": [
+{"text": "You slowly step out from behind the tree. The man stares at you for a moment, then lowers his guard."}
+],
+"hide": [
+{"text": "You continue to hide behind the tree."},
+{"speaker": "man", "text": "Come out. I know you’re there. Don’t make me come over there."},
+{"text": "You take a breath and step into view. The man stares at you for a moment, then lowers his guard."}
+],
+"william": [
+{"speaker": "stranger", "text": "Who are YOU?"},
+{"text": "You whirl around to find an intimidating man standing behind you."},
+{"speaker": "stranger", "text": "Do you not have a tongue? I said, “Who are you, and how did you get here?”"},
+{"text": "The stranger advances. You instinctively back up against the tree."},
+{"speaker": "player", "text": "I- I- I’m scared. Please. I don’t know where I am."},
+{"speaker": "stranger", "text": "Like I’ll believe that. Of all the places in this forest, you expect me to believe you just happened upon this cottage? Hehehe. I don’t think so."},
+{"text": "The stranger walks toward you and traps you against the tree."},
+{"speaker": "stranger", "text": "Oh, little one... you shouldn’t have—"},
+{"speaker": "man", "text": "WILLIAM."},
+{"text": "You see the man from the cottage rushing toward you."},
+{"speaker": "william", "text": "Oh, boo. You’ve ruined my fun."},
+{"text": "William turns to look at the man."},
+{"speaker": "william", "text": "Why are you here?"},
+{"text": "The man pulls you free from William’s grip and moves you behind him."},
+{"speaker": "william", "text": "Why, I only wanted to visit you, dollface."},
+{"text": "William winks at the man."},
+{"speaker": "man", "text": "It’s Mateo to you. Don’t you remember what I said about coming back here? Leave."},
+{"speaker": "william", "text": "I just swung by and saw this little fox snooping nearby."},
+{"speaker": "mateo", "text": "I said, leave."},
+{"speaker": "william", "text": "Okay, okay. As you wish, dollface."},
+{"text": "William smirks and walks away. Mateo turns to face you."},
+{"speaker": "mateo", "text": "Are you okay? He didn’t hurt you, right?"},
+{"speaker": "player", "text": "No! No... I’m okay. He didn’t hurt me."},
+{"speaker": "mateo", "text": "Good. Now—"},
+{"text": "Mateo takes a step back, putting his guard up."},
+{"speaker": "mateo", "text": "No matter how odd William is, he does have a point. Who are you? How did you find this place?"},
+{"speaker": "player", "text": "I apologize. I really didn’t mean to. I..."},
+{"text": "Mateo raises an eyebrow."},
+{"speaker": "mateo", "text": "You...?"},
+{"speaker": "player", "text": "I woke up in the middle of nowhere and heard you cutting wood. I followed the sound and found you here."},
+{"text": "Mateo, skeptical of your explanation, nods slowly."},
+{"speaker": "mateo", "text": "Nevertheless, you must leave."},
+{"speaker": "player", "text": "Yes! Of course. I apologize again. I didn’t mean to intrude."},
+{"speaker": "player", "text": "Before I go, could you point me toward town, please?"},
+{"speaker": "mateo", "text": "Of course."},
+{"speaker": "mateo", "text": "Just keep going in this direction, and you’ll find the town. Don’t worry about the forest. Animals won’t follow you."},
+{"speaker": "player", "text": "“Aww, how thoughtful.” All right. Thank you for your help!"}
+]
+}
