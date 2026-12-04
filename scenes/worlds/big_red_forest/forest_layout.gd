@@ -2,6 +2,19 @@
 extends Node3D
 
 const TREE: PackedScene = preload("res://scenes/worlds/demo_map/woodland_tree.tscn")
+const BRUSH_TEXTURE: Texture2D = preload("res://assets/art/environments/big_red_forest/bush_sprite_pass2.png")
+const BRUSH_POSITIONS: PackedVector2Array = [
+	Vector2(-27.5, 6.3), Vector2(-26.7, 6.6), Vector2(-25.6, 1.4),
+	Vector2(-21.8, 7.0), Vector2(-20.9, 7.2), Vector2(-19.2, 0.8),
+	Vector2(-15.8, 5.0), Vector2(-14.9, 5.4), Vector2(-12.4, 0.4),
+	Vector2(-10.3, 4.9), Vector2(-8.9, 4.6), Vector2(-5.9, -3.1),
+	Vector2(-5.3, -3.9), Vector2(-10.9, -5.7), Vector2(-11.6, -6.5),
+	Vector2(-16.1, -11.1), Vector2(-15.5, -11.8), Vector2(-2.8, 4.2),
+	Vector2(-1.8, 4.7), Vector2(3.7, -1.7), Vector2(4.6, -2.0),
+	Vector2(9.8, 4.8), Vector2(10.5, 5.6), Vector2(13.5, -1.3),
+	Vector2(15.7, -2.8), Vector2(15.0, -2.0), Vector2(22.7, -5.5),
+	Vector2(23.4, -5.9), Vector2(14.4, 11.8), Vector2(15.3, 12.2),
+]
 const MAP_ORIGIN: Vector2 = Vector2(-38.0, -28.0)
 const CELL_SIZE: float = 0.5
 const COLUMNS: int = 152
@@ -36,6 +49,7 @@ func _rebuild() -> void:
 	add_child(_generated)
 	_build_layout()
 	_place_woods()
+	_place_brush()
 
 
 func _build_layout() -> void:
@@ -115,6 +129,29 @@ func _place_tree(point: Vector2, random: RandomNumberGenerator) -> void:
 	tree.rotation.y = random.randf_range(0.0, TAU)
 	tree.scale = Vector3.ONE * random.randf_range(0.72, 1.18)
 	_generated.add_child(tree)
+
+
+func _place_brush() -> void:
+	var brush: Node3D = Node3D.new()
+	brush.name = &"Brush"
+	_generated.add_child(brush)
+
+	var random: RandomNumberGenerator = RandomNumberGenerator.new()
+	random.seed = 29017
+	for point: Vector2 in BRUSH_POSITIONS:
+		var sprite: Sprite3D = Sprite3D.new()
+		var height: float = random.randf_range(0.55, 0.95)
+		sprite.texture = BRUSH_TEXTURE
+		sprite.position = Vector3(point.x, 0.015, point.y)
+		sprite.pixel_size = height / float(BRUSH_TEXTURE.get_height())
+		sprite.offset.y = float(BRUSH_TEXTURE.get_height()) * 0.5
+		sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+		sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		sprite.flip_h = random.randf() < 0.5
+		sprite.modulate = Color(0.85, random.randf_range(0.72, 0.86), 0.85)
+		brush.add_child(sprite)
 
 
 func _build_wooded_perimeter(random: RandomNumberGenerator) -> void:
