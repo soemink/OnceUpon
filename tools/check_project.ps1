@@ -115,6 +115,11 @@ try {
         throw 'The forest check exited without the FOREST_STYLE_TEST_OK success marker.'
     }
     Write-Host 'Illustrated forest integration passed.'
+    Write-Host 'Checking the playable demo route...'
+    $demoOutput = Invoke-GodotCheck -Executable $enginePath -Arguments @('--headless', '--path', $projectRoot, '--script', 'res://tests/demo/demo_route_test.gd') -Phase 'playable demo route' -TimeoutSeconds 60
+    if ($demoOutput -notmatch '(?m)^DEMO_ROUTE_TEST_OK\s*$') {
+        throw 'The demo route check exited without the DEMO_ROUTE_TEST_OK success marker.'
+    }
     Write-Host 'Project import and startup passed.'
     exit 0
 }

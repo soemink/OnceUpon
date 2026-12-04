@@ -1,16 +1,44 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scenes/worlds/demo_map/demo_map.gd" id="1_demo"]
 [ext_resource type="PackedScene" path="res://scenes/characters/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/camera/exploration_camera_rig.tscn" id="3_camera"]
 [ext_resource type="PackedScene" path="res://scenes/worlds/big_red_forest/big_red_forest.tscn" id="6_forest"]
 
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/forest_ambience.wav" id="7_ambience"]
+[ext_resource type="Texture2D" path="res://assets/art/environments/big_red_forest/cut_log.png" id="8_log"]
+[ext_resource type="FontFile" path="res://assets/fonts/dupincel_medium_book.otf" id="9_font"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings/settings_panel.tscn" id="10_settings"]
+
+[sub_resource type="CylinderShape3D" id="TownThreshold"]
+radius = 1.65
+height = 2.0
+
+[sub_resource type="BoxShape3D" id="TrailClosureShape"]
+size = Vector3(0.86, 0.85, 4.1)
+
+[sub_resource type="StyleBoxFlat" id="EndingPanel"]
+content_margin_left = 86.0
+content_margin_top = 64.0
+content_margin_right = 86.0
+content_margin_bottom = 64.0
+bg_color = Color(0.10, 0.10, 0.065, 0.98)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.71, 0.54, 0.27, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_left = 20
+corner_radius_bottom_right = 20
+
 [sub_resource type="Environment" id="Environment_demo"]
 background_mode = 1
 background_color = Color(0.17, 0.21, 0.18, 1)
 ambient_light_source = 3
-ambient_light_color = Color(0.91, 0.91, 0.87, 1)
-ambient_light_energy = 0.74
+ambient_light_color = Color(0.89, 0.88, 0.81, 1)
+ambient_light_energy = 0.83
 reflected_light_source = 2
 
 [sub_resource type="Gradient" id="Gradient_contact_shadow"]
@@ -45,20 +73,20 @@ environment = SubResource("Environment_demo")
 [node name="Sun" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-56, -27, 0)
 light_color = Color(1, 0.93, 0.78, 1)
-light_energy = 0.54
+light_energy = 0.48
 shadow_enabled = true
 directional_shadow_max_distance = 40.0
 
 [node name="Forest" parent="." instance=ExtResource("6_forest")]
 
 [node name="Player" parent="." node_paths=PackedStringArray("movement_camera", "movement_reference") instance=ExtResource("2_player")]
-position = Vector3(-28, 0.05, 3.7)
+position = Vector3(-18.0, 0.05, 2.6)
 movement_camera = NodePath("../CameraRig/Camera3D")
 movement_reference = NodePath("../CameraRig")
 
 [node name="Visual" parent="Player" index="1"]
 position = Vector3(0, 0.046, 0)
-scale = Vector3(1, 1.55, 1)
+scale = Vector3(1, 1.19, 1)
 cast_shadow = 0
 billboard = 2
 alpha_cut = 1
@@ -71,21 +99,166 @@ mesh = SubResource("Mesh_contact_shadow")
 [node name="CameraRig" parent="." node_paths=PackedStringArray("target") instance=ExtResource("3_camera")]
 target = NodePath("../Player")
 initial_heading_degrees = 330.0
-initial_distance = 18.0
-min_distance = 12.0
-max_distance = 24.0
-min_pitch_degrees = 55.0
-max_pitch_degrees = 70.0
+initial_distance = 17.0
+min_distance = 13.0
+max_distance = 23.0
+min_pitch_degrees = 47.0
+max_pitch_degrees = 61.0
+movement_uses_rendered_heading = true
+
+[node name="Ambience" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("7_ambience")
+volume_db = -19.0
+
+[node name="ClearingSign" type="Label3D" parent="."]
+position = Vector3(-8.3, 1.65, -1.6)
+billboard = 1
+modulate = Color(1, 0.89, 0.65, 1)
+outline_modulate = Color(0.12, 0.07, 0.04, 1)
+text = "Mateo's clearing"
+font = ExtResource("9_font")
+font_size = 47
+outline_size = 10
+pixel_size = 0.010
+
+[node name="TrailClosure" type="StaticBody3D" parent="."]
+position = Vector3(-4.4, 0, 1.8)
+
+[node name="Footprint" type="CollisionShape3D" parent="TrailClosure"]
+position = Vector3(0, 0.425, 0)
+shape = SubResource("TrailClosureShape")
+
+[node name="Log" type="Sprite3D" parent="TrailClosure"]
+offset = Vector2(0, 104.5)
+pixel_size = 0.008
+rotation_degrees = Vector3(0, 90, 0)
+alpha_cut = 1
+cast_shadow = 0
+texture = ExtResource("8_log")
+
+[node name="TownExit" type="Area3D" parent="."]
+position = Vector3(-27.6, 0, 3.9)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TownExit"]
+position = Vector3(0, 1, 0)
+shape = SubResource("TownThreshold")
+
+[node name="Sign" type="Label3D" parent="TownExit"]
+visible = false
+position = Vector3(0, 1.65, 0)
+billboard = 1
+modulate = Color(1, 0.89, 0.65, 1)
+outline_modulate = Color(0.12, 0.07, 0.04, 1)
+text = "Trail to town"
+font = ExtResource("9_font")
+font_size = 47
+outline_size = 10
+pixel_size = 0.010
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
-[node name="Location" type="Label" parent="HUD"]
-offset_left = 32.0
-offset_top = 22.0
-theme_override_colors/font_color = Color(1, 0.91, 0.71, 1)
+[node name="Objective" type="Label" parent="HUD"]
+offset_left = 36.0
+offset_top = 28.0
+theme_override_colors/font_color = Color(1, 0.91, 0.72, 1)
 theme_override_colors/font_outline_color = Color(0.09, 0.07, 0.06, 1)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 34
-text = "Big Red's forest"
+theme_override_constants/outline_size = 11
+theme_override_font_sizes/font_size = 40
+text = "Follow the sound of chopping."
+
+[node name="Controls" type="Label" parent="HUD"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = -83.0
+offset_bottom = -36.0
+theme_override_colors/font_color = Color(0.98, 0.91, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0.09, 0.07, 0.06, 1)
+theme_override_constants/outline_size = 9
+theme_override_font_sizes/font_size = 30
+text = "WASD or arrows    Shift to run    Q and E to turn    R resets view"
+
+[node name="Talk" type="Button" parent="HUD"]
+visible = false
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -172.0
+offset_top = -165.0
+offset_right = 172.0
+offset_bottom = -98.0
+theme_override_font_sizes/font_size = 38
+text = "Talk to Mateo (F)"
+
+[node name="Ending" type="ColorRect" parent="HUD"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.055, 0.035, 0.72)
+
+[node name="Center" type="CenterContainer" parent="HUD/Ending"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="HUD/Ending/Center"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("EndingPanel")
+
+[node name="Content" type="VBoxContainer" parent="HUD/Ending/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 34
+
+[node name="Heading" type="Label" parent="HUD/Ending/Center/Panel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.83, 0.47, 1)
+theme_override_font_sizes/font_size = 72
+text = "End of the demo"
+horizontal_alignment = 1
+
+[node name="Description" type="Label" parent="HUD/Ending/Center/Panel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
+theme_override_font_sizes/font_size = 36
+text = "Thanks for playing Once Upon: Untold Tales."
+horizontal_alignment = 1
+
+[node name="Replay" type="Button" parent="HUD/Ending/Center/Panel/Content"]
+custom_minimum_size = Vector2(310, 68)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 38
+text = "Back to title"
+
+[node name="SettingsOverlay" type="CanvasLayer" parent="."]
+layer = 3
+
+[node name="Hint" type="Label" parent="SettingsOverlay"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -305.0
+offset_top = 28.0
+offset_right = -36.0
+theme_override_colors/font_color = Color(0.98, 0.91, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0.09, 0.07, 0.06, 1)
+theme_override_constants/outline_size = 9
+theme_override_font_sizes/font_size = 30
+text = "Esc for sound settings"
+horizontal_alignment = 2
+
+[node name="SettingsPanel" parent="SettingsOverlay" instance=ExtResource("10_settings")]
+process_mode = 2
+visible = false
 
 [editable path="Player"]

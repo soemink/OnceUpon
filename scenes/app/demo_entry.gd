@@ -6,7 +6,9 @@ const DEMO_FONT: Font = preload("res://assets/fonts/dupincel_medium_book.otf")
 
 func _enter_tree() -> void:
 	# Set the default after asset import, before any demo UI enters the tree.
-	ThemeDB.get_default_theme().default_font = DEMO_FONT
+	var demo_font: Font = DEMO_FONT
+	demo_font.fallbacks = [ThemeDB.fallback_font]
+	ThemeDB.get_default_theme().default_font = demo_font
 
 
 func _ready() -> void:

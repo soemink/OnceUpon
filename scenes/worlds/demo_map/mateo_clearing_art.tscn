@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/environments/big_red_forest/tree_house.png" id="1_house"]
 [ext_resource type="Texture2D" path="res://assets/art/environments/big_red_forest/wooden_crate.png" id="2_crate"]
@@ -28,6 +28,9 @@ size = Vector3(0.95, 0.95, 0.8)
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_stump"]
 height = 1.05
 radius = 0.38
+
+[sub_resource type="BoxShape3D" id="CutLogFootprint"]
+size = Vector3(3.0, 0.82, 0.76)
 
 [sub_resource type="Gradient" id="Gradient_shadow"]
 offsets = PackedFloat32Array(0, 0.65, 1)
@@ -93,7 +96,7 @@ cast_shadow = 0
 mesh = SubResource("PlaneMesh_shadow")
 
 [node name="Stump" type="StaticBody3D" parent="."]
-position = Vector3(5.5, 0, 3.15)
+position = Vector3(3.02, 0, 3.26)
 
 [node name="Collision" type="CollisionShape3D" parent="Stump"]
 position = Vector3(0, 0.525, 0)
@@ -114,13 +117,20 @@ scale = Vector3(1.5, 1, 1.25)
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_shadow")
 
-[node name="CutLog" type="Sprite3D" parent="."]
-position = Vector3(5.4, 0.015, 5.7)
+[node name="CutLogBody" type="StaticBody3D" parent="."]
+position = Vector3(5.4, 0, 5.7)
+rotation_degrees = Vector3(0, -19, 0)
+
+[node name="Footprint" type="CollisionShape3D" parent="CutLogBody"]
+position = Vector3(0, 0.41, 0)
+shape = SubResource("CutLogFootprint")
+
+[node name="CutLog" type="Sprite3D" parent="CutLogBody"]
+position = Vector3(0, 0.015, 0)
 cast_shadow = 0
 texture = ExtResource("4_log")
 offset = Vector2(0, 104.5)
-pixel_size = 0.0065
-billboard = 2
+pixel_size = 0.0060
 alpha_cut = 1
 
 [node name="CutLogShadow" type="MeshInstance3D" parent="."]
@@ -132,3 +142,9 @@ mesh = SubResource("PlaneMesh_shadow")
 
 [node name="ClearingAspen" parent="." instance=ExtResource("5_aspen")]
 position = Vector3(4.2, 0, -3.4)
+
+[node name="MateoShadow" type="MeshInstance3D" parent="."]
+position = Vector3(3.75, 0.018, 3)
+scale = Vector3(1.35, 1, 0.9)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_shadow")

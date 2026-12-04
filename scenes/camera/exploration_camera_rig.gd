@@ -15,11 +15,13 @@ extends Node3D
 @export_range(0.1, 30.0, 0.1) var rotation_speed: float = 14.0
 @export_range(0.1, 30.0, 0.1) var zoom_speed: float = 8.0
 @export_range(0.1, 10.0, 0.1) var zoom_step: float = 2.0
+@export var movement_uses_rendered_heading: bool = false
 
 var _target_heading: float = 0.0
 var _heading: float = 0.0
 var _target_distance: float = 22.0
 var _distance: float = 22.0
+var orbit_enabled: bool = true
 var _controls_enabled: bool = true
 var _window_focused: bool = true
 
@@ -51,9 +53,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and (event.echo or event.ctrl_pressed or event.alt_pressed or event.meta_pressed):
 		return
-	if event.is_action_pressed(&"camera_rotate_left"):
+	if orbit_enabled and event.is_action_pressed(&"camera_rotate_left"):
 		set_heading(get_target_heading() - 45.0)
-	elif event.is_action_pressed(&"camera_rotate_right"):
+	elif orbit_enabled and event.is_action_pressed(&"camera_rotate_right"):
 		set_heading(get_target_heading() + 45.0)
 	elif event.is_action_pressed(&"camera_zoom_in"):
 		set_distance(_target_distance - zoom_step)
@@ -85,8 +87,13 @@ func get_target_heading() -> float:
 
 
 func get_movement_basis() -> Basis:
-	# Input uses the requested heading while the visible orbit catches up.
-	return Basis(Vector3.UP, _target_heading)
+	var movement_heading: float = _heading if movement_uses_rendered_heading else _target_heading
+	return Basis(Vector3.UP, movement_heading)
+
+
+func reset_view() -> void:
+	set_heading(initial_heading_degrees)
+	set_distance(initial_distance)
 
 
 func set_distance(distance: float, snap: bool = false) -> void:

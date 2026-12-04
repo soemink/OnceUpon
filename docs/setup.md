@@ -29,7 +29,7 @@ That path is the owner's Windows installation; other contributors use their own 
 pwsh -File ./tools/check_project.ps1
 ```
 
-The check verifies the pinned engine, imports the project, checks startup, exercises title-screen input and settings, verifies desktop Quit in a separate process, and checks player movement, collisions, reusable exploration camera controls, and illustrated forest integration. It must report `PROJECT_SMOKE_OK`, `TITLE_SCREEN_TEST_OK`, `TITLE_SCREEN_QUIT_REQUESTED`, `PLAYER_MOVEMENT_TEST_OK`, `EXPLORATION_CAMERA_TEST_OK`, `FOREST_STYLE_TEST_OK`, and `Project import and startup passed.` Audio preference tests use an isolated file and restore the audio bus afterward. Engine errors, a wrong engine version, missing success output, or a timeout fail the check. The same script runs on GitHub pull requests and pushes to `main`.
+The check verifies the pinned engine, imports the project, checks startup, exercises title-screen input and settings, verifies desktop Quit in a separate process, and checks player movement, collisions, camera controls, forest integration, and all four conversation paths through the playable demo. It must report `PROJECT_SMOKE_OK`, `TITLE_SCREEN_TEST_OK`, `TITLE_SCREEN_QUIT_REQUESTED`, `PLAYER_MOVEMENT_TEST_OK`, `EXPLORATION_CAMERA_TEST_OK`, `FOREST_STYLE_TEST_OK`, `DEMO_ROUTE_TEST_OK`, and `Project import and startup passed.` Audio preference tests use an isolated file and restore the audio bus afterward. Engine errors, a wrong engine version, missing success output, or a timeout fail the check. The same script runs on GitHub pull requests and pushes to `main`.
 
 For diagnostic runs without PowerShell, these engine commands work on Windows, Linux, and macOS:
 
@@ -41,6 +41,7 @@ godot --headless --path . --script res://tests/ui/title_screen_test.gd -- --quit
 godot --headless --path . --script res://tests/movement/player_movement_test.gd
 godot --headless --path . --script res://tests/camera/exploration_camera_test.gd
 godot --headless --path . --script res://tests/visual/forest_style_test.gd
+godot --headless --path . --script res://tests/demo/demo_route_test.gd
 ```
 
 Inspect their output for errors and require `PROJECT_SMOKE_OK`; the PowerShell wrapper is the authoritative automated check because it checks diagnostics and timeouts as well as exit codes.
@@ -61,9 +62,20 @@ Also perform the visible editor check:
 4. Hover each button, then use arrows and Tab. The gold selection ornaments should follow focus.
 5. Open Settings, adjust master volume, and return with Back or Escape. Reopen the game and verify the volume is retained. Confirm keyboard focus stays inside Settings while it is open.
 6. Confirm the debugger reports no errors, then verify Quit closes the desktop game. Quit is hidden in web builds, where the browser owns the tab.
-7. Run the game again and select Start Game. The player should appear at the left end of the forest trail and be able to follow it to Mateo's clearing.
+7. Start the demo, follow the trail toward the chopping, and press F to talk to Mateo. Use Space to advance and arrows and Enter to select a choice. Press Escape during exploration or dialogue to adjust master volume, then close Settings and check that play resumes. Follow the trail back toward town, then return to the title from the end card. Try the same flow with the mouse and at a smaller window size.
 
-The automated check verifies import, startup, title-screen behavior, and the movement prototype. For movement playtesting, open `scenes/worlds/movement_test/movement_test.tscn` and press **F6**. See [movement controls, tuning, and checks](movement_prototype.md). Visible rendering, web exports, and macOS execution need their own checks. Export templates and presets will be added with export work.
+The automated check verifies import, startup, title-screen behavior, the movement prototype, and the playable demo route. For movement playtesting, open `scenes/worlds/movement_test/movement_test.tscn` and press **F6**. See [movement controls, tuning, and checks](movement_prototype.md). Visible rendering, web exports, and macOS execution need their own checks.
+
+## Build the web demo
+
+Install the matching Godot export templates and select **Web** in the Export dialog. The preset uses the single-threaded Compatibility build. Export to `builds/web/index.html` or run the following commands after creating the output directory.
+
+```bash
+godot --headless --path . --export-release Web builds/web/index.html
+python -m http.server 8176 --bind 127.0.0.1 --directory builds/web
+```
+
+Open `http://127.0.0.1:8176` and repeat the title-to-town check. Resize the browser and switch away while holding a movement key, then verify that returning focus leaves the player stopped. For itch.io, zip the contents of `builds/web` with `index.html` at the archive root.
 
 ## Troubleshooting and next steps
 
