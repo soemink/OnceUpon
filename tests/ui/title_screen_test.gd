@@ -369,7 +369,7 @@ func _check_forest_route(encounter: Node3D, route: String) -> void:
 			saw_name = saw_name or line.text.begins_with("Rowan...")
 			saw_stranger = saw_stranger or (speaker.text == "Stranger" and portrait.visible and portrait.texture.resource_path.ends_with("william_intro.png"))
 			saw_william = saw_william or (speaker.text == "William" and portrait.visible and portrait.texture.resource_path.ends_with("william_intro.png"))
-			saw_warning = saw_warning or line.text.begins_with("Come out, I know you’re there.")
+			saw_warning = saw_warning or line.text.begins_with("Come out. I know you’re there.")
 			ending = line.text
 			_send_key(KEY_SPACE)
 			await process_frame
@@ -377,7 +377,7 @@ func _check_forest_route(encounter: Node3D, route: String) -> void:
 	_expect(saw_stranger == (route == "Keep watching") and saw_william == (route == "Keep watching"), "William must enter as Stranger and be named on the keep-watching path.")
 	_expect(saw_warning == (route == "Continue hiding"), "Mateo must warn the player only when they continue hiding.")
 	var endings: Dictionary = {
-		"Approach him": ".... Alright then.",
+		"Approach him": "... All right, then.",
 		"Come out from behind the tree": "You slowly step out",
 		"Continue hiding": "You take a breath",
 		"Keep watching": "“Aww, how thoughtful.”",
