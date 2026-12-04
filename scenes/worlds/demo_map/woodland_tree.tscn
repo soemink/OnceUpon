@@ -1,97 +1,32 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Shader" path="res://scenes/worlds/demo_map/foreground_foliage.gdshader" id="1_foreground"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
-albedo_color = Color(0.23, 0.145, 0.105, 1)
-roughness = 0.95
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_2"]
-material = SubResource("StandardMaterial3D_1")
-top_radius = 0.23
-bottom_radius = 0.38
-height = 2.7
-radial_segments = 7
+[ext_resource type="Texture2D" path="res://assets/art/environments/big_red_forest/tree_sprite.png" id="2_tree"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_3"]
 height = 1.7
 radius = 0.51
 
-[sub_resource type="StandardMaterial3D" id="Material_roots"]
-albedo_color = Color(0.16, 0.104, 0.08, 1)
-roughness = 1.0
-
-[sub_resource type="CylinderMesh" id="Mesh_roots"]
-material = SubResource("Material_roots")
-top_radius = 0.32
-bottom_radius = 0.59
-height = 0.39
-radial_segments = 6
-
-[sub_resource type="ShaderMaterial" id="StandardMaterial3D_4"]
+[sub_resource type="ShaderMaterial" id="Material_tree"]
 shader = ExtResource("1_foreground")
-shader_parameter/base_color = Color(0.095, 0.215, 0.165, 1)
-shader_parameter/fade_anchor_offset = Vector3(0.08, -0.10, -0.07)
+shader_parameter/use_sprite = true
+shader_parameter/sprite_texture = ExtResource("2_tree")
+shader_parameter/fade_anchor_offset = Vector3(0, 0.98, 0)
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_5"]
-material = SubResource("StandardMaterial3D_4")
-top_radius = 0.13
-bottom_radius = 1.56
-height = 2.8
-radial_segments = 6
-
-[sub_resource type="ShaderMaterial" id="StandardMaterial3D_6"]
-shader = ExtResource("1_foreground")
-shader_parameter/base_color = Color(0.14, 0.285, 0.21, 1)
-shader_parameter/fade_anchor_offset = Vector3(0.02, -1.15, -0.04)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_7"]
-material = SubResource("StandardMaterial3D_6")
-top_radius = 0.09
-bottom_radius = 1.28
-height = 2.75
-radial_segments = 6
-
-[sub_resource type="ShaderMaterial" id="StandardMaterial3D_8"]
-shader = ExtResource("1_foreground")
-shader_parameter/base_color = Color(0.20, 0.35, 0.245, 1)
-shader_parameter/fade_anchor_offset = Vector3(0.10, -1.98, 0.04)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_9"]
-material = SubResource("StandardMaterial3D_8")
-top_radius = 0.0
-bottom_radius = 0.98
-height = 2.45
-radial_segments = 6
+[sub_resource type="QuadMesh" id="Mesh_tree"]
+material = SubResource("Material_tree")
+size = Vector2(6.2, 6.2)
+center_offset = Vector3(0, 2.7, 0)
 
 [node name="WoodlandTree" type="Node3D"]
 
 [node name="Trunk" type="StaticBody3D" parent="."]
 
-[node name="Mesh" type="MeshInstance3D" parent="Trunk"]
-position = Vector3(0, 1.35, 0)
-mesh = SubResource("CylinderMesh_2")
-
 [node name="Collision" type="CollisionShape3D" parent="Trunk"]
 position = Vector3(0, 0.85, 0)
 shape = SubResource("CylinderShape3D_3")
 
-[node name="RootFlare" type="MeshInstance3D" parent="Trunk"]
-position = Vector3(0, 0.195, 0)
-rotation_degrees = Vector3(0, 20, 0)
-mesh = SubResource("Mesh_roots")
-
-[node name="Crown1" type="MeshInstance3D" parent="."]
-position = Vector3(-0.08, 2.46, 0.07)
-rotation_degrees = Vector3(0, 11, -3)
-mesh = SubResource("CylinderMesh_5")
-
-[node name="Crown2" type="MeshInstance3D" parent="."]
-position = Vector3(0.09, 3.52, 0.035)
-rotation_degrees = Vector3(0, 33, -6)
-mesh = SubResource("CylinderMesh_7")
-
-[node name="Crown3" type="MeshInstance3D" parent="."]
-position = Vector3(0.28, 4.37, 0)
-rotation_degrees = Vector3(2, 15, -11)
-mesh = SubResource("CylinderMesh_9")
+[node name="Illustration" type="MeshInstance3D" parent="."]
+cast_shadow = 2
+extra_cull_margin = 3.1
+mesh = SubResource("Mesh_tree")
