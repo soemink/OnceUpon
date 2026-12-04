@@ -55,12 +55,13 @@ Use your own pinned Godot executable path. This optional desktop check compares 
 
 Also perform the visible editor check:
 
-1. Open `scenes/app/main.tscn` and confirm **Compatibility** is selected.
+1. Open `scenes/app/demo_entry.tscn` and confirm **Compatibility** is selected.
 2. Press **F5**, then stop and press **F6** with that scene open.
 3. Resize the running game window; the artwork should retain its proportions and all buttons should remain visible.
-4. Hover each button, then use arrows/Tab and Enter. The gold selection ornaments should follow focus. Start Game should show the temporary intro notice; dismiss it with Back or Escape.
+4. Hover each button, then use arrows and Tab. The gold selection ornaments should follow focus.
 5. Open Settings, adjust master volume, and return with Back or Escape. Reopen the game and verify the volume is retained. Confirm keyboard focus stays inside Settings while it is open.
 6. Confirm the debugger reports no errors, then verify Quit closes the desktop game. Quit is hidden in web builds, where the browser owns the tab.
+7. Run the game again and select Start Game. The player should appear at the left end of the forest trail and be able to follow it to Mateo's clearing.
 
 The automated check verifies import, startup, title-screen behavior, and the movement prototype. For movement playtesting, open `scenes/worlds/movement_test/movement_test.tscn` and press **F6**. See [movement controls, tuning, and checks](movement_prototype.md). Visible rendering, web exports, and macOS execution need their own checks. Export templates and presets will be added with export work.
 
