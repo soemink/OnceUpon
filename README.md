@@ -93,7 +93,7 @@ git lfs pull
 3. Wait for the first import to finish (it may take a few minutes)
 4. Press **F5** to run the game
 
-The project launches the illustrated title screen with Start Game, Settings, and Quit. Start Game shows an intro-coming-soon notice until the intro is integrated. Settings controls master volume. See [setup and checks](docs/setup.md), [file placement](docs/project_structure.md), and [contribution workflow](docs/contributing.md) before starting a feature. Blender is optional for contributors who create models.
+The project launches the illustrated title screen with Start Game, Settings, and Quit. Start Game opens the forest demo at the west end of the dirt path. Settings controls master volume. See [setup and checks](docs/setup.md), [file placement](docs/project_structure.md), and [contribution workflow](docs/contributing.md) before starting a feature. Blender is optional for contributors who create models.
 
 To try the movement and camera prototype, open `scenes/worlds/movement_test/movement_test.tscn` and press **F6**. Use WASD/arrows to walk, hold Shift to run at twice walking speed, Q/E to rotate the camera, mouse wheel to zoom, L to lock/unlock movement, and R to reset. See [movement controls and tuning](docs/movement_prototype.md).
 

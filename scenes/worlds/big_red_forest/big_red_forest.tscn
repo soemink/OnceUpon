@@ -1,0 +1,285 @@
+[gd_scene load_steps=40 format=3]
+
+[ext_resource type="Shader" path="res://scenes/worlds/demo_map/foreground_foliage.gdshader" id="1_foreground"]
+[ext_resource type="PackedScene" path="res://scenes/worlds/demo_map/woodland_tree.tscn" id="2_tree"]
+[ext_resource type="Script" path="res://scenes/worlds/big_red_forest/forest_layout.gd" id="3_layout"]
+[ext_resource type="Shader" path="res://scenes/worlds/big_red_forest/forest_ground.gdshader" id="4_ground"]
+[ext_resource type="Texture2D" path="res://assets/art/environments/intro_footpath/grass_texture_pass2.png" id="5_grass"]
+[ext_resource type="Texture2D" path="res://assets/art/environments/intro_footpath/dirt_texture_pass2.png" id="6_dirt"]
+[ext_resource type="Texture2D" path="res://assets/art/environments/intro_footpath/grass_dirt_mix_texture_pass2.png" id="7_mix"]
+[ext_resource type="Texture2D" path="res://assets/art/environments/intro_footpath/grass_dirt_corner_texture_pass2.png" id="8_mix"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_forest"]
+resource_local_to_scene = true
+shader = ExtResource("4_ground")
+shader_parameter/grass_texture = ExtResource("5_grass")
+shader_parameter/dirt_texture = ExtResource("6_dirt")
+shader_parameter/shoulder_texture = ExtResource("7_mix")
+shader_parameter/corner_texture = ExtResource("8_mix")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2"]
+size = Vector3(100, 0.5, 126)
+
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_5"]
+shader = ExtResource("1_foreground")
+shader_parameter/base_color = Color(0.43, 0.28, 0.18, 1)
+shader_parameter/fade_anchor_offset = Vector3(0, 0.68, 0)
+shader_parameter/fade_radius = 3.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_6"]
+material = SubResource("StandardMaterial3D_5")
+size = Vector3(6, 3.24, 4.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7"]
+size = Vector3(6.24, 3.24, 4.96)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8"]
+albedo_color = Color(0.43, 0.42, 0.36, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_9"]
+material = SubResource("StandardMaterial3D_8")
+size = Vector3(6.2, 0.28, 4.9)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_12"]
+albedo_color = Color(0.21, 0.14, 0.11, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_13"]
+material = SubResource("StandardMaterial3D_12")
+size = Vector3(1.26, 2.2, 0.13)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_14"]
+albedo_color = Color(0.40, 0.26, 0.17, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_15"]
+material = SubResource("StandardMaterial3D_14")
+size = Vector3(0.99, 1.96, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_16"]
+albedo_color = Color(0.97, 0.68, 0.29, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_17"]
+material = SubResource("StandardMaterial3D_16")
+size = Vector3(0.09, 0.09, 0.09)
+
+[sub_resource type="BoxMesh" id="BoxMesh_18"]
+material = SubResource("StandardMaterial3D_12")
+size = Vector3(0.92, 1.04, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_19"]
+material = SubResource("StandardMaterial3D_16")
+size = Vector3(0.69, 0.79, 0.07)
+
+[sub_resource type="ShaderMaterial" id="Material_chimney"]
+shader = ExtResource("1_foreground")
+shader_parameter/base_color = Color(0.43, 0.42, 0.36, 1)
+shader_parameter/fade_anchor_offset = Vector3(-1.7, -1.9, 0.65)
+shader_parameter/fade_radius = 3.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_20"]
+material = SubResource("Material_chimney")
+size = Vector3(0.74, 2.2, 0.75)
+
+[sub_resource type="BoxMesh" id="BoxMesh_21"]
+material = SubResource("StandardMaterial3D_8")
+size = Vector3(1.9, 0.15, 0.68)
+
+[sub_resource type="BoxShape3D" id="Shape_step"]
+size = Vector3(1.9, 0.65, 0.68)
+
+[sub_resource type="ShaderMaterial" id="Material_eave"]
+shader = ExtResource("1_foreground")
+shader_parameter/base_color = Color(0.21, 0.14, 0.11, 1)
+shader_parameter/fade_anchor_offset = Vector3(0, -0.84, 0)
+shader_parameter/fade_radius = 3.8
+
+[sub_resource type="BoxMesh" id="Mesh_eave"]
+material = SubResource("Material_eave")
+size = Vector3(6.36, 0.16, 4.98)
+
+[sub_resource type="BoxMesh" id="Mesh_post"]
+material = SubResource("StandardMaterial3D_12")
+size = Vector3(0.17, 2.95, 0.17)
+
+[sub_resource type="ShaderMaterial" id="Material_mateo_roof"]
+shader = ExtResource("1_foreground")
+shader_parameter/base_color = Color(0.39, 0.145, 0.135, 1)
+shader_parameter/fade_anchor_offset = Vector3(0, -1.82, 0)
+shader_parameter/fade_radius = 3.8
+
+[sub_resource type="PrismMesh" id="PrismMesh_mateo"]
+material = SubResource("Material_mateo_roof")
+size = Vector3(6.65, 1.8, 5.35)
+
+[sub_resource type="StandardMaterial3D" id="Material_bark"]
+albedo_color = Color(0.24, 0.125, 0.076, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_cut_wood"]
+albedo_color = Color(0.71, 0.48, 0.27, 1)
+roughness = 1.0
+
+[sub_resource type="CylinderMesh" id="Mesh_log"]
+material = SubResource("Material_bark")
+top_radius = 0.38
+bottom_radius = 0.49
+height = 3.25
+radial_segments = 9
+
+[sub_resource type="CylinderMesh" id="Mesh_log_end"]
+material = SubResource("Material_cut_wood")
+top_radius = 0.32
+bottom_radius = 0.32
+height = 0.035
+radial_segments = 9
+
+[sub_resource type="StandardMaterial3D" id="Material_log_ring"]
+albedo_color = Color(0.52, 0.31, 0.17, 1)
+roughness = 1.0
+
+[sub_resource type="TorusMesh" id="Mesh_log_ring"]
+material = SubResource("Material_log_ring")
+inner_radius = 0.19
+outer_radius = 0.209
+rings = 9
+ring_segments = 6
+
+[sub_resource type="CapsuleShape3D" id="Shape_log"]
+height = 3.96
+radius = 0.54
+
+[node name="BigRedForest" type="Node3D"]
+
+[node name="Terrain" type="StaticBody3D" parent="."]
+
+[node name="Ground" type="CollisionShape3D" parent="Terrain"]
+position = Vector3(0, -0.25, 0)
+shape = SubResource("BoxShape3D_2")
+
+[node name="Layout" type="Node3D" parent="."]
+script = ExtResource("3_layout")
+ground_material = SubResource("ShaderMaterial_forest")
+main_trail = PackedVector2Array(-29, 3.6, -25.8, 3.9, -22.4, 4.7, -18.2, 2.5, -14.5, 2.5, -12, 3.0, -9.3, 2.1, -7.4, 1.5, -4.0, 1.7, 0.4, 2.25, 3.65, 1.2, 7.1, 0.75, 11.5, 1.3, 15.6, 1.6, 18.0, 0.45, 18.65, -1.8, 19.7, -4.1, 20.1, -6.6, 20.0, -8.2, 22.5, -10.35, 24.9, -11.1)
+mateo_trail = PackedVector2Array(-8.8, 2.0, -8.1, -0.4, -8.6, -2.7, -9.3, -5.1, -9.8, -7.8, -10.8, -10.0)
+south_trail = PackedVector2Array(1.35, 1.95, 4.5, 3.45, 6.55, 5.1, 7.85, 7.35, 8.7, 10.7)
+mateo_clearing = Rect2(-19.1, -19.0, 19.0, 15.2)
+east_clearing = Rect2(17.25, -23.1, 18.5, 18.0)
+south_clearing = Rect2(-0.05, 7.8, 18.2, 14.1)
+
+[node name="MateosHouse" type="Node3D" parent="."]
+position = Vector3(-10.8, 0, -14.15)
+
+[node name="Building" type="StaticBody3D" parent="MateosHouse"]
+position = Vector3(0, 1.62, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="MateosHouse/Building"]
+mesh = SubResource("BoxMesh_6")
+
+[node name="Collision" type="CollisionShape3D" parent="MateosHouse/Building"]
+position = Vector3(0, 0, 0)
+shape = SubResource("BoxShape3D_7")
+
+[node name="Foundation" type="MeshInstance3D" parent="MateosHouse"]
+position = Vector3(0, 0.14, 0)
+mesh = SubResource("BoxMesh_9")
+
+[node name="Roof" type="MeshInstance3D" parent="MateosHouse"]
+position = Vector3(0, 4.12, 0)
+mesh = SubResource("PrismMesh_mateo")
+
+[node name="TimberEave" type="MeshInstance3D" parent="MateosHouse"]
+position = Vector3(0, 3.14, 0)
+mesh = SubResource("Mesh_eave")
+
+[node name="LeftPost" type="MeshInstance3D" parent="MateosHouse"]
+position = Vector3(-2.91, 1.69, 2.36)
+mesh = SubResource("Mesh_post")
+
+[node name="RightPost" type="MeshInstance3D" parent="MateosHouse"]
+position = Vector3(2.91, 1.69, 2.36)
+mesh = SubResource("Mesh_post")
+
+[node name="DoorFrame" type="MeshInstance3D" parent="MateosHouse"]
+position = Vector3(0, 1.1, 2.383)
+mesh = SubResource("BoxMesh_13")
+
+[node name="Door" type="MeshInstance3D" parent="MateosHouse"]
+position = Vector3(0, 0.98, 2.4610000000000003)
+mesh = SubResource("BoxMesh_15")
+
+[node name="Knob" type="MeshInstance3D" parent="MateosHouse"]
+position = Vector3(0.29, 0.95, 2.516)
+mesh = SubResource("BoxMesh_17")
+
+[node name="WindowFrame1" type="MeshInstance3D" parent="MateosHouse"]
+position = Vector3(-1.7399999999999998, 1.7, 2.391)
+mesh = SubResource("BoxMesh_18")
+
+[node name="Window1" type="MeshInstance3D" parent="MateosHouse"]
+position = Vector3(-1.7399999999999998, 1.7, 2.462)
+mesh = SubResource("BoxMesh_19")
+
+[node name="WindowFrame2" type="MeshInstance3D" parent="MateosHouse"]
+position = Vector3(1.7399999999999998, 1.7, 2.391)
+mesh = SubResource("BoxMesh_18")
+
+[node name="Window2" type="MeshInstance3D" parent="MateosHouse"]
+position = Vector3(1.7399999999999998, 1.7, 2.462)
+mesh = SubResource("BoxMesh_19")
+
+[node name="Chimney" type="MeshInstance3D" parent="MateosHouse"]
+position = Vector3(1.7, 4.2, -0.65)
+mesh = SubResource("BoxMesh_20")
+
+[node name="FrontStep" type="StaticBody3D" parent="MateosHouse"]
+position = Vector3(0, 0.075, 2.67)
+
+[node name="Mesh" type="MeshInstance3D" parent="MateosHouse/FrontStep"]
+mesh = SubResource("BoxMesh_21")
+
+[node name="Collision" type="CollisionShape3D" parent="MateosHouse/FrontStep"]
+position = Vector3(0, 0.25, 0)
+shape = SubResource("Shape_step")
+
+[node name="ClearingPineWest" parent="." instance=ExtResource("2_tree")]
+position = Vector3(-15.6, 0, -9.4)
+
+[node name="ClearingPineEast" parent="." instance=ExtResource("2_tree")]
+position = Vector3(-4.9, 0, -14.5)
+rotation_degrees = Vector3(0, 47, 0)
+scale = Vector3(0.85, 0.85, 0.85)
+
+[node name="FallenLog" type="StaticBody3D" parent="."]
+position = Vector3(-5.4, 0.48, -8.45)
+rotation_degrees = Vector3(0, -19, 0)
+
+[node name="Bark" type="MeshInstance3D" parent="FallenLog"]
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_log")
+
+[node name="CutEndWest" type="MeshInstance3D" parent="FallenLog"]
+position = Vector3(-1.625, 0, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_log_end")
+
+[node name="CutEndEast" type="MeshInstance3D" parent="FallenLog"]
+position = Vector3(1.625, 0, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_log_end")
+
+[node name="WestGrowthRing" type="MeshInstance3D" parent="FallenLog"]
+position = Vector3(-1.648, 0.023, -0.024)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_log_ring")
+
+[node name="EastGrowthRing" type="MeshInstance3D" parent="FallenLog"]
+position = Vector3(1.648, -0.011, 0.022)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_log_ring")
+
+[node name="Collision" type="CollisionShape3D" parent="FallenLog"]
+rotation_degrees = Vector3(0, 0, 90)
+shape = SubResource("Shape_log")

@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Once Upon: Untold Tales"
-run/main_scene="res://scenes/app/main.tscn"
+run/main_scene="res://scenes/app/demo_entry.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [debug]
