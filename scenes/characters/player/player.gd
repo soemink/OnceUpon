@@ -21,6 +21,10 @@ var _window_focused: bool = true
 @onready var _visual: AnimatedSprite3D = $Visual
 
 
+func _ready() -> void:
+	_visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+
+
 func _physics_process(delta: float) -> void:
 	var direction: Vector2 = Vector2.ZERO
 	if _movement_enabled and _window_focused:
@@ -80,6 +84,8 @@ func _stop_horizontal_movement() -> void:
 
 func _update_visual() -> void:
 	var animation: StringName = StringName("%s_%s" % [motion, facing])
+	# The supplied artwork has one viewing angle, with a mirrored left-facing pose.
+	_visual.flip_h = facing == &"left"
 	if _visual.animation != animation:
 		_visual.play(animation)
 

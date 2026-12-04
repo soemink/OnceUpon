@@ -4,6 +4,7 @@ const TEST_SETTINGS_PATH: String = "user://ouut_1_title_screen_test.cfg"
 
 var _failures: int = 0
 var _start_requests: int = 0
+var _submitted_name: String = ""
 
 
 func _initialize() -> void:
@@ -89,11 +90,35 @@ func _run() -> void:
 	_expect(not settings.disabled, "Closing the notice must enable the menu again.")
 	_expect_music_continues(music, "closing the intro notice")
 
-	# A future intro listener must replace the temporary notice.
+	# Starting a playable demo requires a name first.
 	title.connect("start_requested", _record_start_request)
 	start.pressed.emit()
-	_expect(_start_requests == 1, "Start must notify a connected intro listener.")
-	_expect(not notice.visible, "The temporary notice must not obscure a connected intro.")
+	await process_frame
+	var prompt: Control = title.get_node_or_null("PlayerNamePrompt") as Control
+	_expect(prompt != null and prompt.visible, "Start Game must open the player name prompt.")
+	if prompt != null:
+		var name_input: LineEdit = prompt.get_node("%NameInput") as LineEdit
+		var confirm: Button = prompt.get_node("%ConfirmButton") as Button
+		_expect(root.gui_get_focus_owner() == name_input, "The name field must receive initial focus.")
+		_expect(start.disabled and settings.disabled, "The name prompt must block the title menu.")
+		_expect(confirm.disabled and _start_requests == 0, "An empty name must not start the game.")
+		_send_key(KEY_SPACE)
+		_send_key(KEY_ENTER)
+		await process_frame
+		_expect(confirm.disabled and _start_requests == 0, "A whitespace-only name must not start the game.")
+		_send_key(KEY_ESCAPE)
+		await process_frame
+		_expect(not prompt.visible and root.gui_get_focus_owner() == start, "Escape must return focus to Start Game.")
+		start.pressed.emit()
+		_expect(name_input.text.is_empty(), "Reopening the prompt must clear a cancelled name.")
+		name_input.text = "  Éloïse  "
+		name_input.text_changed.emit(name_input.text)
+		_expect(not confirm.disabled, "A valid name must enable confirmation.")
+		_send_key(KEY_ENTER)
+		await process_frame
+		_expect(_start_requests == 1 and _submitted_name == "Éloïse", "Enter must submit the trimmed name exactly once.")
+		_expect(not prompt.visible, "Confirmation must close the name prompt.")
+	_expect(not notice.visible, "A connected demo must bypass the standalone notice.")
 	title.disconnect("start_requested", _record_start_request)
 
 	_send_mouse_click(settings.get_global_rect().get_center())
@@ -181,6 +206,27 @@ func _run() -> void:
 		_expect(restored_music.playing, "A fresh title instance must start its music.")
 	_expect(AudioServer.is_bus_mute(0), "A fresh title instance must preserve the saved mute preference.")
 	restored_main.free()
+	var demo_entry: PackedScene = load("res://scenes/app/demo_entry.tscn") as PackedScene
+	change_scene_to_packed(demo_entry)
+	await scene_changed
+	var demo_title: Control = current_scene.get_node("TitleScreen") as Control
+	(demo_title.get_node("%StartButton") as Button).pressed.emit()
+	var demo_prompt: Control = demo_title.get_node_or_null("PlayerNamePrompt") as Control
+	if demo_prompt != null:
+		var demo_name: LineEdit = demo_prompt.get_node("%NameInput") as LineEdit
+		demo_name.text = "Rowan"
+		demo_name.text_changed.emit(demo_name.text)
+		(demo_prompt.get_node("%ConfirmButton") as Button).pressed.emit()
+		await process_frame
+		await process_frame
+		await process_frame
+		_expect(current_scene != null and current_scene.name == &"DemoMap", "Confirming a name must enter the forest demo.")
+		var game_state: Node = root.get_node_or_null("GameState")
+		_expect(game_state != null, "The game must have session state after leaving the title screen.")
+		if game_state != null:
+			_expect(game_state.call("format_dialogue", "Hello, {player_name}.") == "Hello, Rowan.", "Dialogue must use the name entered before the scene change.")
+	else:
+		_expect(false, "Start Game in the configured demo must open the player name prompt.")
 	# Let the audio mixer release stopped playbacks before the runner exits.
 	await create_timer(0.5).timeout
 	AudioServer.set_bus_volume_db(0, original_volume)
@@ -226,8 +272,9 @@ func _send_mouse_click(position: Vector2) -> void:
 		Input.parse_input_event(event)
 
 
-func _record_start_request() -> void:
+func _record_start_request(player_name: String) -> void:
 	_start_requests += 1
+	_submitted_name = player_name
 
 
 func _capture(filename: String) -> void:

@@ -1,0 +1,108 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/player_name_prompt/player_name_prompt.gd" id="1_prompt"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/player_name_prompt/ui_player_name_prompt.png" id="2_art"]
+
+[sub_resource type="StyleBoxEmpty" id="Style_empty"]
+
+[sub_resource type="StyleBoxFlat" id="Style_focus"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.92, 0.7, 1)
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
+
+[sub_resource type="StyleBoxFlat" id="Style_hover"]
+bg_color = Color(1, 0.92, 0.7, 0.13)
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
+
+[sub_resource type="StyleBoxFlat" id="Style_disabled"]
+bg_color = Color(0.12, 0.09, 0.05, 0.46)
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
+
+[node name="PlayerNamePrompt" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_prompt")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Artwork" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -440.0
+offset_top = -255.6
+offset_right = 440.0
+offset_bottom = 255.6
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_art")
+expand_mode = 1
+
+[node name="NameInput" type="LineEdit" parent="Artwork"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.125
+anchor_top = 0.457
+anchor_right = 0.875
+anchor_bottom = 0.571
+focus_neighbor_top = NodePath("../ConfirmButton")
+focus_neighbor_bottom = NodePath("../ConfirmButton")
+focus_next = NodePath("../ConfirmButton")
+focus_previous = NodePath("../ConfirmButton")
+accessibility_name = "What would you like to call yourself?"
+theme_override_colors/font_color = Color(0.21, 0.16, 0.08, 1)
+theme_override_colors/caret_color = Color(0.21, 0.16, 0.08, 1)
+theme_override_colors/selection_color = Color(0.35, 0.25, 0.12, 1)
+theme_override_font_sizes/font_size = 36
+theme_override_styles/normal = SubResource("Style_empty")
+theme_override_styles/focus = SubResource("Style_empty")
+alignment = 1
+max_length = 32
+
+[node name="ConfirmButton" type="Button" parent="Artwork"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.38
+anchor_top = 0.676
+anchor_right = 0.62
+anchor_bottom = 0.816
+focus_neighbor_top = NodePath("../NameInput")
+focus_neighbor_bottom = NodePath("../NameInput")
+focus_next = NodePath("../NameInput")
+focus_previous = NodePath("../NameInput")
+accessibility_name = "Confirm"
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("Style_empty")
+theme_override_styles/hover = SubResource("Style_hover")
+theme_override_styles/pressed = SubResource("Style_hover")
+theme_override_styles/disabled = SubResource("Style_disabled")
+theme_override_styles/focus = SubResource("Style_focus")
