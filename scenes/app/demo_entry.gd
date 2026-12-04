@@ -1,6 +1,12 @@
 extends Control
 
 const DEMO_MAP: PackedScene = preload("res://scenes/worlds/demo_map/demo_map.tscn")
+const DEMO_FONT: Font = preload("res://assets/fonts/dupincel_medium_book.otf")
+
+
+func _enter_tree() -> void:
+	# Set the default after asset import, before any demo UI enters the tree.
+	ThemeDB.get_default_theme().default_font = DEMO_FONT
 
 
 func _ready() -> void:

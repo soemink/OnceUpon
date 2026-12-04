@@ -1,0 +1,21 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/worlds/demo_map/woodland_tree.tscn" id="1_tree"]
+[ext_resource type="Shader" path="res://scenes/worlds/demo_map/foreground_foliage.gdshader" id="2_foreground"]
+[ext_resource type="Texture2D" path="res://assets/art/environments/big_red_forest/aspen_tree.png" id="3_aspen"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_aspen"]
+shader = ExtResource("2_foreground")
+shader_parameter/use_sprite = true
+shader_parameter/sprite_texture = ExtResource("3_aspen")
+shader_parameter/fade_anchor_offset = Vector3(0, 0.98, 0)
+
+[sub_resource type="QuadMesh" id="QuadMesh_aspen"]
+material = SubResource("ShaderMaterial_aspen")
+size = Vector2(3.7, 6.2)
+center_offset = Vector3(0, 3.1, 0)
+
+[node name="AspenTree" instance=ExtResource("1_tree")]
+
+[node name="Illustration" parent="." index="1"]
+mesh = SubResource("QuadMesh_aspen")
